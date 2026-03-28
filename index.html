@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моё лечение — Расписание и план</title>
+    <meta name="description" content="Персональный план лечения с расписанием процедур и ценами">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0e1a;
+            --bg2: #111827;
+            --card: rgba(255,255,255,0.04);
+            --card-border: rgba(255,255,255,0.08);
+            --card-hover: rgba(255,255,255,0.07);
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --accent: #6366f1;
+            --accent2: #818cf8;
+            --green: #34d399;
+            --green-dim: rgba(52,211,153,0.15);
+            --orange: #fb923c;
+            --orange-dim: rgba(251,146,60,0.15);
+            --pink: #f472b6;
+            --pink-dim: rgba(244,114,182,0.15);
+            --cyan: #22d3ee;
+            --cyan-dim: rgba(34,211,238,0.15);
+            --red: #f87171;
+            --red-dim: rgba(248,113,113,0.15);
+            --yellow: #fbbf24;
+            --yellow-dim: rgba(251,191,36,0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background */
+        .ambient {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; overflow: hidden;
+        }
+        .ambient .orb {
+            position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.12;
+            animation: orbFloat 20s ease-in-out infinite alternate;
+        }
+        .ambient .orb:nth-child(1) { width: 600px; height: 600px; background: #6366f1; top: -10%; left: -10%; }
+        .ambient .orb:nth-child(2) { width: 500px; height: 500px; background: #22d3ee; bottom: -10%; right: -10%; animation-delay: -7s; }
+        .ambient .orb:nth-child(3) { width: 400px; height: 400px; background: #f472b6; top: 40%; left: 50%; animation-delay: -14s; }
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, -40px) scale(1.15); }
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+        /* HEADER */
+        .hero {
+            padding: 60px 0 40px;
+            text-align: center;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--card); border: 1px solid var(--card-border);
+            padding: 8px 18px; border-radius: 100px;
+            font-size: 13px; color: var(--accent2); font-weight: 500;
+            margin-bottom: 20px;
+            animation: fadeUp 0.6s ease;
+        }
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            font-weight: 800;
+            background: linear-gradient(135deg, #e2e8f0 0%, #6366f1 50%, #22d3ee 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.15;
+            margin-bottom: 14px;
+            animation: fadeUp 0.6s ease 0.1s both;
+        }
+        .hero p {
+            color: var(--text-dim); font-size: 16px; max-width: 550px; margin: 0 auto;
+            animation: fadeUp 0.6s ease 0.2s both;
+        }
+        .hero-clinic {
+            display: inline-flex; align-items: center; gap: 10px;
+            margin-top: 20px; padding: 12px 24px;
+            background: var(--card); border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            animation: fadeUp 0.6s ease 0.3s both;
+        }
+        .hero-clinic i { font-size: 20px; color: var(--green); }
+        .hero-clinic span { font-size: 14px; color: var(--text-dim); }
+        .hero-clinic strong { color: var(--text); }
+
+        /* NAV TABS */
+        .nav-tabs {
+            display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+            margin-bottom: 40px; padding: 6px;
+            background: var(--card); border: 1px solid var(--card-border);
+            border-radius: 14px; width: fit-content; margin-left: auto; margin-right: auto;
+            animation: fadeUp 0.6s ease 0.4s both;
+        }
+        .nav-tab {
+            padding: 10px 20px; border-radius: 10px;
+            font-size: 14px; font-weight: 500;
+            color: var(--text-dim); cursor: pointer;
+            transition: all 0.3s ease; border: none; background: none;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+        .nav-tab.active {
+            color: #fff; background: var(--accent);
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+        .nav-tab i { font-size: 16px; }
+
+        /* SECTIONS */
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title {
+            font-size: 24px; font-weight: 700; margin-bottom: 8px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title i { font-size: 28px; }
+        .section-sub { color: var(--text-dim); font-size: 14px; margin-bottom: 28px; }
+
+        /* CARDS */
+        .card {
+            background: var(--card); border: 1px solid var(--card-border);
+            border-radius: var(--radius); padding: 24px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .card:hover { background: var(--card-hover); border-color: rgba(255,255,255,0.12); transform: translateY(-2px); }
+        .card-title {
+            font-size: 16px; font-weight: 600; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .card-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+
+        /* PILLS ROW */
+        .pills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+        .pill-card {
+            background: var(--card); border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm); padding: 16px 18px;
+            display: flex; align-items: flex-start; gap: 14px;
+            transition: all 0.3s ease;
+        }
+        .pill-card:hover { background: var(--card-hover); transform: translateY(-2px); }
+        .pill-emoji { font-size: 28px; flex-shrink: 0; line-height: 1; }
+        .pill-name { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+        .pill-dose { font-size: 13px; color: var(--text-dim); }
+        .pill-price { font-size: 12px; color: var(--accent2); margin-top: 4px; font-weight: 500; }
+        .pill-tag {
+            display: inline-block; padding: 2px 8px; border-radius: 6px;
+            font-size: 11px; font-weight: 600; margin-top: 5px;
+        }
+        .tag-long { background: var(--green-dim); color: var(--green); }
+        .tag-3m { background: var(--orange-dim); color: var(--orange); }
+        .tag-const { background: var(--cyan-dim); color: var(--cyan); }
+
+        /* TIMELINE */
+        .timeline { position: relative; padding-left: 30px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 9px; top: 8px; bottom: 8px;
+            width: 2px; background: linear-gradient(to bottom, var(--accent), var(--cyan), var(--green));
+            border-radius: 2px;
+        }
+        .tl-item { position: relative; margin-bottom: 24px; }
+        .tl-dot {
+            position: absolute; left: -26px; top: 6px;
+            width: 12px; height: 12px; border-radius: 50%;
+            border: 2px solid var(--accent); background: var(--bg);
+        }
+        .tl-item.done .tl-dot { background: var(--green); border-color: var(--green); }
+        .tl-item.important .tl-dot { background: var(--orange); border-color: var(--orange); box-shadow: 0 0 12px rgba(251,146,60,0.4); }
+        .tl-date { font-size: 13px; color: var(--accent2); font-weight: 600; margin-bottom: 4px; }
+        .tl-content { font-size: 14px; color: var(--text-dim); }
+        .tl-content strong { color: var(--text); }
+        .tl-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 8px;
+            font-size: 12px; font-weight: 600; margin-top: 6px;
+        }
+
+        /* PROCEDURES TABLE */
+        .proc-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .proc-table th {
+            text-align: left; padding: 10px 14px; font-size: 12px;
+            color: var(--text-dim); font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.5px; border-bottom: 1px solid var(--card-border);
+        }
+        .proc-table td {
+            padding: 14px; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.04);
+            vertical-align: top;
+        }
+        .proc-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .proc-name { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+        .proc-name i { font-size: 18px; }
+        .proc-detail { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
+        .price-tag { font-weight: 700; color: var(--green); font-size: 15px; }
+
+        /* BUDGET */
+        .budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .budget-card {
+            background: var(--card); border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm); padding: 20px;
+            transition: all 0.3s ease;
+        }
+        .budget-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.12); }
+        .budget-label { font-size: 13px; color: var(--text-dim); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .budget-label i { font-size: 16px; }
+        .budget-value { font-size: 22px; font-weight: 700; }
+        .budget-range { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+        .total-card {
+            background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(34,211,238,0.1));
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: var(--radius); padding: 28px; text-align: center;
+        }
+        .total-label { font-size: 14px; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .total-value { font-size: 36px; font-weight: 800; background: linear-gradient(135deg, #6366f1, #22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .total-note { font-size: 13px; color: var(--text-dim); margin-top: 8px; }
+
+        /* DIET */
+        .diet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+        .diet-card {
+            background: var(--card); border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm); padding: 18px 20px;
+        }
+        .diet-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .diet-list { list-style: none; }
+        .diet-list li {
+            font-size: 13px; color: var(--text-dim); padding: 5px 0;
+            display: flex; align-items: flex-start; gap: 8px;
+        }
+        .diet-list li::before { content: ''; display: none; }
+        .diet-list .icon { flex-shrink: 0; font-size: 14px; margin-top: 2px; }
+        .diet-list .yes { color: var(--green); }
+        .diet-list .no { color: var(--red); }
+
+        /* WARNING BOX */
+        .warn-box {
+            background: var(--red-dim); border: 1px solid rgba(248,113,113,0.2);
+            border-radius: var(--radius-sm); padding: 16px 20px;
+            display: flex; align-items: flex-start; gap: 12px;
+            margin-top: 20px; margin-bottom: 20px;
+        }
+        .warn-box i { color: var(--red); font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+        .warn-box p { font-size: 13px; color: var(--text-dim); }
+        .warn-box p strong { color: var(--text); }
+
+        .info-box {
+            background: var(--cyan-dim); border: 1px solid rgba(34,211,238,0.2);
+            border-radius: var(--radius-sm); padding: 16px 20px;
+            display: flex; align-items: flex-start; gap: 12px;
+            margin-bottom: 20px;
+        }
+        .info-box i { color: var(--cyan); font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+        .info-box p { font-size: 13px; color: var(--text-dim); }
+
+        /* PROGRESS BAR */
+        .progress-wrap { margin-bottom: 24px; }
+        .progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .progress-label { font-size: 13px; color: var(--text-dim); }
+        .progress-pct { font-size: 13px; font-weight: 600; color: var(--accent2); }
+        .progress-bar { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+        .progress-fill {
+            height: 100%; border-radius: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            transition: width 1.5s ease;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center; padding: 40px 20px;
+            color: var(--text-dim); font-size: 13px;
+            border-top: 1px solid var(--card-border);
+            margin-top: 50px;
+        }
+        footer a { color: var(--accent2); text-decoration: none; }
+
+        /* RESPONSIVE */
+        @media (max-width: 640px) {
+            .nav-tabs { width: 100%; }
+            .nav-tab { flex: 1; justify-content: center; padding: 10px 12px; font-size: 13px; }
+            .nav-tab span { display: none; }
+            .pills-grid, .budget-grid, .diet-grid { grid-template-columns: 1fr; }
+            .proc-table { font-size: 13px; }
+            .hero { padding: 40px 0 30px; }
+            .card { padding: 18px; }
+            .total-value { font-size: 28px; }
+        }
+
+        /* Scroll animations */
+        .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Plan switcher */
+        .plan-switcher {
+            display: flex; align-items: center; justify-content: center; gap: 14px;
+            margin-bottom: 24px;
+            animation: fadeUp 0.6s ease 0.35s both;
+        }
+        .plan-label {
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            padding: 8px 16px; border-radius: 10px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        .plan-label.active-full {
+            color: var(--accent2); background: rgba(99,102,241,0.15);
+            border-color: rgba(99,102,241,0.3);
+        }
+        .plan-label.active-lite {
+            color: var(--green); background: var(--green-dim);
+            border-color: rgba(52,211,153,0.3);
+        }
+        .plan-label.inactive { color: var(--text-dim); }
+        .plan-label.inactive:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+        .plan-toggle {
+            width: 52px; height: 28px; border-radius: 14px;
+            background: var(--accent); cursor: pointer;
+            position: relative; transition: background 0.3s ease;
+            border: none; padding: 0;
+        }
+        .plan-toggle.lite { background: var(--green); }
+        .plan-toggle::after {
+            content: ''; position: absolute; top: 3px; left: 3px;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #fff; transition: transform 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .plan-toggle.lite::after { transform: translateX(24px); }
+        .savings-badge {
+            display: none; text-align: center; margin-bottom: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+        .savings-badge.show { display: block; }
+        .savings-inner {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 20px; border-radius: 12px;
+            background: var(--green-dim); border: 1px solid rgba(52,211,153,0.25);
+            font-size: 14px; font-weight: 600; color: var(--green);
+        }
+        .gonal-only { transition: all 0.4s ease; }
+        .gonal-only.hidden {
+            opacity: 0; max-height: 0; overflow: hidden; margin: 0; padding: 0;
+            border: none; transform: scaleY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+
+    <div class="container">
+        <!-- HERO -->
+        <header class="hero">
+            <div class="hero-badge"><i class="ri-heart-pulse-line"></i> Персональный план лечения</div>
+            <h1>Моё расписание лечения</h1>
+            <p>Полный курс терапии на 3 месяца с расписанием, процедурами и ориентировочными ценами</p>
+            <div class="hero-clinic">
+                <i class="ri-hospital-line"></i>
+                <div>
+                    <strong>СМ-Клиника Солнечногорск</strong><br>
+                    <span>ул. Красная, д. 167, стр. 2 · ☎ +7 (4962) 60-00-03</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- PLAN SWITCHER -->
+        <div class="plan-switcher">
+            <span class="plan-label active-full" id="labelFull" onclick="setPlan(false)">💊 Полная схема</span>
+            <button class="plan-toggle" id="planToggle" onclick="togglePlan()"></button>
+            <span class="plan-label inactive" id="labelLite" onclick="setPlan(true)">💰 Без Гонал-Ф</span>
+        </div>
+        <div class="savings-badge" id="savingsBadge">
+            <div class="savings-inner"><i class="ri-arrow-down-line"></i> Экономия ~100 000 ₽ — итого ~57 000–79 000 ₽</div>
+        </div>
+
+        <!-- NAV -->
+        <nav class="nav-tabs" id="navTabs">
+            <button class="nav-tab active" data-tab="daily"><i class="ri-capsule-line"></i> <span>Ежедневно</span></button>
+            <button class="nav-tab" data-tab="procedures"><i class="ri-drop-line"></i> <span>Процедуры</span></button>
+            <button class="nav-tab" data-tab="injections"><i class="ri-syringe-line"></i> <span>Инъекции</span></button>
+            <button class="nav-tab" data-tab="calendar"><i class="ri-calendar-check-line"></i> <span>Календарь</span></button>
+            <button class="nav-tab" data-tab="budget"><i class="ri-money-ruble-circle-line"></i> <span>Бюджет</span></button>
+            <button class="nav-tab" data-tab="diet"><i class="ri-restaurant-line"></i> <span>Диета</span></button>
+        </nav>
+
+        <!-- TAB: DAILY -->
+        <section class="section active" id="tab-daily">
+            <div class="section-title"><i class="ri-sun-line" style="color:var(--yellow)"></i> Утренний приём</div>
+            <div class="section-sub">Принимать каждый день утром с едой</div>
+
+            <div class="pills-grid">
+                <div class="pill-card">
+                    <div class="pill-emoji">☀️</div>
+                    <div>
+                        <div class="pill-name">Витамин D3</div>
+                        <div class="pill-dose">10 000 МЕ — 1 капсула</div>
+                        <div class="pill-price">~1 500–2 100 ₽/мес</div>
+                        <span class="pill-tag tag-long">Длительно</span>
+                    </div>
+                </div>
+                <div class="pill-card">
+                    <div class="pill-emoji">🦴</div>
+                    <div>
+                        <div class="pill-name">Кальцемин Адванс</div>
+                        <div class="pill-dose">500 мг — 1 таблетка</div>
+                        <div class="pill-price">~900–1 200 ₽/60 шт</div>
+                        <span class="pill-tag tag-long">Длительно</span>
+                    </div>
+                </div>
+                <div class="pill-card">
+                    <div class="pill-emoji">🐟</div>
+                    <div>
+                        <div class="pill-name">Омега-3 Солгар 950 мг</div>
+                        <div class="pill-dose">2 капсулы утром</div>
+                        <div class="pill-price">~2 500–3 100 ₽/50 шт</div>
+                        <span class="pill-tag tag-const">Постоянно</span>
+                    </div>
+                </div>
+                <div class="pill-card">
+                    <div class="pill-emoji">💊</div>
+                    <div>
+                        <div class="pill-name">Ангиовит</div>
+                        <div class="pill-dose">2 таблетки</div>
+                        <div class="pill-price">~290–460 ₽/60 шт</div>
+                        <span class="pill-tag tag-3m">3 месяца</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title" style="margin-top:36px;"><i class="ri-moon-line" style="color:var(--accent2)"></i> Вечерний приём</div>
+            <div class="section-sub">Принимать каждый день вечером</div>
+
+            <div class="pills-grid">
+                <div class="pill-card">
+                    <div class="pill-emoji">🐟</div>
+                    <div>
+                        <div class="pill-name">Омега-3 Солгар 950 мг</div>
+                        <div class="pill-dose">1 капсула (итого 3/день)</div>
+                        <div class="pill-price">Входит в утреннюю упаковку</div>
+                        <span class="pill-tag tag-const">Постоянно</span>
+                    </div>
+                </div>
+                <div class="pill-card">
+                    <div class="pill-emoji">⚡</div>
+                    <div>
+                        <div class="pill-name">Магний 400 мг</div>
+                        <div class="pill-dose">1 раз в день</div>
+                        <div class="pill-price">~900–1 200 ₽/мес</div>
+                        <span class="pill-tag tag-long">Длительно</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-top:24px;">
+                <i class="ri-information-line"></i>
+                <p>Итого на добавки за 3 месяца: <strong>~15 000–22 000 ₽</strong> (Омега-3 ≈ 3 уп., Ангиовит 1 уп., D3 3 уп., Кальцемин 2 уп., Магний 3 уп.)<br>Аптека работает на 1 этаже клиники.</p>
+            </div>
+        </section>
+
+        <!-- TAB: PROCEDURES -->
+        <section class="section" id="tab-procedures">
+            <div class="section-title"><i class="ri-drop-line" style="color:var(--cyan)"></i> Капельницы (каб. 223)</div>
+            <div class="section-sub">1 раз в неделю, всего 2 визита. Все 3 капельницы — в один визит.</div>
+
+            <div class="card" style="overflow-x:auto;">
+                <table class="proc-table">
+                    <thead>
+                        <tr>
+                            <th>Процедура</th>
+                            <th>Кол-во</th>
+                            <th>Процедура</th>
+                            <th>Препарат</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="proc-name"><i class="ri-flashlight-line" style="color:var(--yellow)"></i> ВЛОК + Озон</div>
+                                <div class="proc-detail">Внутривенное лазерное облучение крови + озонированный раствор</div>
+                            </td>
+                            <td>× 2</td>
+                            <td><span class="price-tag">~850 ₽</span><div class="proc-detail">за сеанс</div></td>
+                            <td><span style="color:var(--text-dim)">Включён</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="proc-name"><i class="ri-test-tube-line" style="color:var(--orange)"></i> Витамин С 1000 мг</div>
+                                <div class="proc-detail">В/в капельно + 100 мл физ. раствора</div>
+                            </td>
+                            <td>× 2</td>
+                            <td><span class="price-tag">~1 750 ₽</span><div class="proc-detail">за капельницу</div></td>
+                            <td><span style="color:var(--text-dim)">~300–500 ₽</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="proc-name"><i class="ri-drop-fill" style="color:var(--red)"></i> Феринжект 200 мг</div>
+                                <div class="proc-detail">Или Ликфер/Венофер + физ. раствор 250 мл, в/в капельно</div>
+                            </td>
+                            <td>× 2</td>
+                            <td><span class="price-tag">~1 750 ₽</span><div class="proc-detail">за капельницу</div></td>
+                            <td>
+                                <span style="color:var(--text)">Феринжект ~4 400 ₽</span><br>
+                                <span style="color:var(--text-dim);font-size:12px">Ликфер ~2 000 ₽ (дешевле)</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="warn-box">
+                <i class="ri-alert-line"></i>
+                <p><strong>Феринжект:</strong> перед введением обязательна проба — 30 мл раствора за 15 минут. При отсутствии аллергической реакции — полная в/в инфузия.</p>
+            </div>
+
+            <div class="info-box">
+                <i class="ri-money-ruble-circle-line"></i>
+                <p><strong>Итого за 2 визита (все капельницы): ~12 000–16 000 ₽</strong> (с учётом препаратов)</p>
+            </div>
+        </section>
+
+        <!-- TAB: INJECTIONS -->
+        <section class="section" id="tab-injections">
+            <div class="section-title"><i class="ri-syringe-line" style="color:var(--pink)"></i> Курсовые инъекции</div>
+            <div class="section-sub" id="injSub">Три препарата, вводимых инъекционно</div>
+
+            <!-- Milgamma -->
+            <div class="card">
+                <div class="card-title">
+                    <div class="card-icon" style="background:var(--orange-dim);color:var(--orange)"><i class="ri-capsule-line"></i></div>
+                    Мильгамма / Комбилипен — в/м, курс №10
+                </div>
+                <div class="pills-grid">
+                    <div class="pill-card">
+                        <div class="pill-emoji">💉</div>
+                        <div>
+                            <div class="pill-name">Режим</div>
+                            <div class="pill-dose">1 ампула в/м, 1 раз в день или через день</div>
+                            <div class="pill-dose">Длительность: 10–20 дней</div>
+                        </div>
+                    </div>
+                    <div class="pill-card">
+                        <div class="pill-emoji">💰</div>
+                        <div>
+                            <div class="pill-name">Стоимость</div>
+                            <div class="pill-dose">Комбилипен 10 амп. ~420–530 ₽</div>
+                            <div class="pill-dose">Мильгамма 10 амп. ~740–800 ₽</div>
+                            <div class="pill-dose">Инъекция в клинике ~500–700 ₽</div>
+                            <div class="pill-price">Итого: ~5 500–8 000 ₽</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HCG -->
+            <div class="card">
+                <div class="card-title">
+                    <div class="card-icon" style="background:var(--cyan-dim);color:var(--cyan)"><i class="ri-heart-pulse-line"></i></div>
+                    ХГЧ (Хорионический гонадотропин) 3000 МЕ
+                </div>
+                <div class="pills-grid">
+                    <div class="pill-card">
+                        <div class="pill-emoji">📅</div>
+                        <div>
+                            <div class="pill-name">Режим</div>
+                            <div class="pill-dose">1 инъекция в неделю</div>
+                            <div class="pill-dose">Курс: 3 месяца (~12 инъекций)</div>
+                        </div>
+                    </div>
+                    <div class="pill-card">
+                        <div class="pill-emoji">💰</div>
+                        <div>
+                            <div class="pill-name">Стоимость</div>
+                            <div class="pill-dose">Препарат ~1 300–1 500 ₽ / инъекция</div>
+                            <div class="pill-dose">Процедура в клинике ~500–700 ₽</div>
+                            <div class="pill-price">Итого за 3 мес: ~20 000–26 000 ₽</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gonal-F -->
+            <div class="card gonal-only" id="gonalCard" style="border-color: rgba(244,114,182,0.3);">
+                <div class="card-title">
+                    <div class="card-icon" style="background:var(--pink-dim);color:var(--pink)"><i class="ri-flask-line"></i></div>
+                    Гонал-Ф 150 МЕ — подкожно
+                </div>
+                <div class="warn-box" style="margin-top:0; margin-bottom:16px;">
+                    <i class="ri-error-warning-line"></i>
+                    <p><strong>Самый дорогой компонент лечения!</strong> Более половины общего бюджета.</p>
+                </div>
+                <div class="pills-grid">
+                    <div class="pill-card">
+                        <div class="pill-emoji">📅</div>
+                        <div>
+                            <div class="pill-name">Режим</div>
+                            <div class="pill-dose">3 раза в неделю (Пн-Ср-Пт), через день</div>
+                            <div class="pill-dose">Подкожно, шприц-ручкой (самостоятельно)</div>
+                            <div class="pill-dose">Курс: 3 месяца (~36 инъекций)</div>
+                        </div>
+                    </div>
+                    <div class="pill-card">
+                        <div class="pill-emoji">💰</div>
+                        <div>
+                            <div class="pill-name">Стоимость</div>
+                            <div class="pill-dose">Доза/неделю: 450 МЕ</div>
+                            <div class="pill-dose">За 3 мес: ~5 400 МЕ</div>
+                            <div class="pill-dose">Гонал-Ф 900 МЕ × 6 шт ≈ 16 800–17 300 ₽/шт</div>
+                            <div class="pill-price">Итого: ~100 000–104 000 ₽</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: CALENDAR -->
+        <section class="section" id="tab-calendar">
+            <div class="section-title"><i class="ri-calendar-check-line" style="color:var(--green)"></i> Календарный план</div>
+            <div class="section-sub">Ориентировочный график с 31 марта 2026 г.</div>
+
+            <div class="progress-wrap">
+                <div class="progress-header">
+                    <span class="progress-label">Прогресс курса</span>
+                    <span class="progress-pct" id="progressPct">0%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+            </div>
+
+            <div class="timeline">
+                <div class="tl-item">
+                    <div class="tl-dot"></div>
+                    <div class="tl-date">Пн, 31 марта 2026</div>
+                    <div class="tl-content">
+                        <strong>Визит 1:</strong> ВЛОК+Озон, Вит.С капельница, Феринжект (проба + инфузия)<br>
+                        <strong>Начало курса:</strong> Мильгамма в/м, ХГЧ<span class="gonal-only">, Гонал-Ф</span>
+                    </div>
+                    <span class="tl-badge" style="background:var(--accent);background:rgba(99,102,241,0.2);color:var(--accent2)">
+                        <i class="ri-hospital-line"></i> Визит в клинику
+                    </span>
+                </div>
+
+                <div class="tl-item">
+                    <div class="tl-dot"></div>
+                    <div class="tl-date">Пн, 7 апреля 2026</div>
+                    <div class="tl-content">
+                        <strong>Визит 2:</strong> ВЛОК+Озон, Вит.С капельница, Феринжект<br>
+                        Продолжение: Мильгамма ежедневно/через день, ХГЧ каждый Пн<span class="gonal-only">, Гонал-Ф Пн/Ср/Пт</span>
+                    </div>
+                    <span class="tl-badge" style="background:rgba(99,102,241,0.2);color:var(--accent2)">
+                        <i class="ri-hospital-line"></i> Визит в клинику
+                    </span>
+                </div>
+
+                <div class="tl-item">
+                    <div class="tl-dot"></div>
+                    <div class="tl-date">~10–17 апреля 2026</div>
+                    <div class="tl-content">
+                        Завершение курса Мильгамма/Комбилипен (№10)
+                    </div>
+                </div>
+
+                <div class="tl-item important">
+                    <div class="tl-dot"></div>
+                    <div class="tl-date">Ср, 22 апреля 2026</div>
+                    <div class="tl-content">
+                        <strong>📊 Контроль анализов крови и спермограмма</strong><br>
+                        Через 4 недели после начала капельниц
+                    </div>
+                    <span class="tl-badge" style="background:var(--orange-dim);color:var(--orange)">
+                        <i class="ri-test-tube-line"></i> Анализы ~3 000–5 000 ₽
+                    </span>
+                </div>
+
+                <div class="tl-item important">
+                    <div class="tl-dot"></div>
+                    <div class="tl-date">Ср, 29 апреля 2026</div>
+                    <div class="tl-content">
+                        <strong>👨‍⚕️ Приём уролога</strong> — контроль терапии и коррекция лечения
+                    </div>
+                    <span class="tl-badge" style="background:var(--green-dim);color:var(--green)">
+                        <i class="ri-user-heart-line"></i> Приём 2 000 ₽
+                    </span>
+                </div>
+
+                <div class="tl-item">
+                    <div class="tl-dot"></div>
+                    <div class="tl-date">Май – Июнь 2026</div>
+                    <div class="tl-content">
+                        Продолжение: ХГЧ 1 р/нед<span class="gonal-only"> + Гонал-Ф 3 р/нед</span><br>
+                        Ежедневный приём добавок (D3, Омега-3, Кальцемин, Магний)
+                    </div>
+                </div>
+
+                <div class="tl-item">
+                    <div class="tl-dot" style="background:var(--green);border-color:var(--green)"></div>
+                    <div class="tl-date">~конец июня 2026</div>
+                    <div class="tl-content"><strong>✅ Завершение 3-месячного курса</strong></div>
+                </div>
+            </div>
+
+            <div class="warn-box">
+                <i class="ri-alert-line"></i>
+                <p>При ухудшении общего состояния, появлении или усилении болей внизу живота/пояснице, повышении температуры — <strong>явка к урологу раньше</strong>. При аллергической реакции (отёки, зуд, сыпь и т.д.) — <strong>отмена препарата</strong>, явка к урологу.</p>
+            </div>
+        </section>
+
+        <!-- TAB: BUDGET -->
+        <section class="section" id="tab-budget">
+            <div class="section-title"><i class="ri-money-ruble-circle-line" style="color:var(--green)"></i> Бюджет лечения</div>
+            <div class="section-sub">Ориентировочные цены на март 2026 г. Уточняйте в клинике.</div>
+
+            <div class="budget-grid">
+                <div class="budget-card">
+                    <div class="budget-label"><i class="ri-capsule-line" style="color:var(--yellow)"></i> Добавки (3 мес.)</div>
+                    <div class="budget-value" style="color:var(--yellow)">15–22 тыс ₽</div>
+                    <div class="budget-range">D3, Кальцемин, Омега-3, Ангиовит, Магний</div>
+                </div>
+                <div class="budget-card">
+                    <div class="budget-label"><i class="ri-drop-line" style="color:var(--cyan)"></i> Капельницы (2 визита)</div>
+                    <div class="budget-value" style="color:var(--cyan)">12–16 тыс ₽</div>
+                    <div class="budget-range">ВЛОК, Вит.С, Феринжект × 2</div>
+                </div>
+                <div class="budget-card">
+                    <div class="budget-label"><i class="ri-syringe-line" style="color:var(--orange)"></i> Мильгамма №10</div>
+                    <div class="budget-value" style="color:var(--orange)">5,5–8 тыс ₽</div>
+                    <div class="budget-range">Препарат + инъекции в клинике</div>
+                </div>
+                <div class="budget-card">
+                    <div class="budget-label"><i class="ri-heart-pulse-line" style="color:var(--accent2)"></i> ХГЧ (12 нед.)</div>
+                    <div class="budget-value" style="color:var(--accent2)">20–26 тыс ₽</div>
+                    <div class="budget-range">Препарат + еженедельные инъекции</div>
+                </div>
+                <div class="budget-card gonal-only" id="gonalBudgetCard" style="border-color:rgba(244,114,182,0.3);">
+                    <div class="budget-label"><i class="ri-flask-line" style="color:var(--pink)"></i> Гонал-Ф (3 мес.)</div>
+                    <div class="budget-value" style="color:var(--pink)">100–104 тыс ₽</div>
+                    <div class="budget-range">6 шприц-ручек по 900 МЕ</div>
+                </div>
+                <div class="budget-card">
+                    <div class="budget-label"><i class="ri-stethoscope-line" style="color:var(--green)"></i> Анализы + приём</div>
+                    <div class="budget-value" style="color:var(--green)">5–7 тыс ₽</div>
+                    <div class="budget-range">Кровь, спермограмма, приём уролога</div>
+                </div>
+            </div>
+
+            <div class="total-card" id="totalCard">
+                <div class="total-label" id="totalLabel">Общая стоимость курса</div>
+                <div class="total-value" id="totalValue">~157 000 – 183 000 ₽</div>
+                <div class="total-note">Цены ориентировочные. Уточняйте по тел. +7 (4962) 60-00-03</div>
+            </div>
+
+            <!-- Bar chart visual -->
+            <div class="card" style="margin-top:20px;">
+                <div class="card-title" style="margin-bottom:20px;">Распределение бюджета</div>
+                <div id="budgetBars"></div>
+            </div>
+        </section>
+
+        <!-- TAB: DIET -->
+        <section class="section" id="tab-diet">
+            <div class="section-title"><i class="ri-restaurant-line" style="color:var(--green)"></i> Диета и питание</div>
+            <div class="section-sub">Рекомендации по питанию на весь курс лечения</div>
+
+            <div class="diet-grid">
+                <div class="diet-card">
+                    <div class="diet-title"><span style="font-size:18px">💧</span> Питьевой режим</div>
+                    <ul class="diet-list">
+                        <li><span class="icon yes">✓</span> 2–3 литра в сутки, малыми порциями</li>
+                        <li><span class="icon yes">✓</span> Вода с лимоном, зелёный чай</li>
+                        <li><span class="icon yes">✓</span> Клюквенно-брусничный морс</li>
+                        <li><span class="icon yes">✓</span> Щелочная минералка (pH > 7.0)</li>
+                        <li><span class="icon no">✗</span> Жидкость на ночь ограничить</li>
+                    </ul>
+                </div>
+
+                <div class="diet-card">
+                    <div class="diet-title"><span style="font-size:18px">🥩</span> Белок</div>
+                    <ul class="diet-list">
+                        <li><span class="icon yes">✓</span> Не менее 1 г на 1 кг веса тела</li>
+                        <li><span class="icon yes">✓</span> Не менее 115 г белка в сутки</li>
+                        <li><span class="icon yes">✓</span> Спортивный протеин (изолят)</li>
+                        <li><span class="icon yes">✓</span> С ферментами (мезим, эрмиталь 25000 ЕД)</li>
+                        <li><span class="icon yes">✓</span> На ночь: казеин / гидролизат говядины</li>
+                    </ul>
+                </div>
+
+                <div class="diet-card">
+                    <div class="diet-title"><span style="font-size:18px">🥑</span> Жиры</div>
+                    <ul class="diet-list">
+                        <li><span class="icon yes">✓</span> Животные жиры (сало, желток)</li>
+                        <li><span class="icon yes">✓</span> Необходимы для половых гормонов</li>
+                    </ul>
+                </div>
+
+                <div class="diet-card">
+                    <div class="diet-title"><span style="font-size:18px">✅</span> Можно</div>
+                    <ul class="diet-list">
+                        <li><span class="icon yes">✓</span> Чёрный хлеб грубого помола (1–2 кусочка/день)</li>
+                        <li><span class="icon yes">✓</span> Сахарозаменитель (стевия)</li>
+                        <li><span class="icon yes">✓</span> Фрукты (кроме бананов, винограда, персиков)</li>
+                        <li><span class="icon yes">✓</span> Сухофрукты до 4–5 шт/день</li>
+                    </ul>
+                </div>
+
+                <div class="diet-card">
+                    <div class="diet-title"><span style="font-size:18px">🚫</span> Исключить</div>
+                    <ul class="diet-list">
+                        <li><span class="icon no">✗</span> Выпечка</li>
+                        <li><span class="icon no">✗</span> Конфеты, шоколад</li>
+                        <li><span class="icon no">✗</span> Пряники, печенье</li>
+                        <li><span class="icon no">✗</span> Пироги</li>
+                        <li><span class="icon no">✗</span> Сахар</li>
+                    </ul>
+                </div>
+
+                <div class="diet-card">
+                    <div class="diet-title"><span style="font-size:18px">🚽</span> Важно</div>
+                    <ul class="diet-list">
+                        <li><span class="icon yes">✓</span> Мочеиспускание регулярное</li>
+                        <li><span class="icon no">✗</span> Не терпеть!</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>СМ-Клиника Солнечногорск · ул. Красная, д. 167, стр. 2<br>
+        ☎ <a href="tel:+74962600003">+7 (4962) 60-00-03</a> · <a href="tel:+74958467278">+7 (495) 846-72-78</a><br>
+        <span style="margin-top:6px;display:inline-block;color:var(--text-dim);opacity:0.6;">Цены ориентировочные на март 2026 г.</span></p>
+    </footer>
+
+    <script>
+        // Plan state
+        let liteMode = false;
+
+        function togglePlan() { setPlan(!liteMode); }
+        function setPlan(lite) {
+            liteMode = lite;
+            const toggle = document.getElementById('planToggle');
+            const labelFull = document.getElementById('labelFull');
+            const labelLite = document.getElementById('labelLite');
+            const badge = document.getElementById('savingsBadge');
+            const gonalEls = document.querySelectorAll('.gonal-only');
+            const injSub = document.getElementById('injSub');
+
+            toggle.classList.toggle('lite', lite);
+            labelFull.className = 'plan-label ' + (lite ? 'inactive' : 'active-full');
+            labelLite.className = 'plan-label ' + (lite ? 'active-lite' : 'inactive');
+            badge.classList.toggle('show', lite);
+            gonalEls.forEach(el => el.classList.toggle('hidden', lite));
+            if(injSub) injSub.textContent = lite ? 'Два препарата, вводимых инъекционно' : 'Три препарата, вводимых инъекционно';
+
+            // Update budget
+            document.getElementById('totalLabel').textContent = lite ? 'Общая стоимость (без Гонал-Ф)' : 'Общая стоимость курса';
+            document.getElementById('totalValue').textContent = lite ? '~57 000 – 79 000 ₽' : '~157 000 – 183 000 ₽';
+            document.getElementById('totalCard').style.background = lite
+                ? 'linear-gradient(135deg, rgba(52,211,153,0.15), rgba(34,211,238,0.1))'
+                : 'linear-gradient(135deg, rgba(99,102,241,0.15), rgba(34,211,238,0.1))';
+            document.getElementById('totalCard').style.borderColor = lite
+                ? 'rgba(52,211,153,0.3)' : 'rgba(99,102,241,0.3)';
+
+            renderBars();
+        }
+
+        // Tab navigation
+        const tabs = document.querySelectorAll('.nav-tab');
+        const sections = document.querySelectorAll('.section');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Progress bar
+        function updateProgress() {
+            const start = new Date('2026-03-31'), end = new Date('2026-06-30'), now = new Date();
+            let pct = Math.round(Math.max(0, Math.min(100, ((now - start) / (end - start)) * 100)));
+            document.getElementById('progressPct').textContent = pct + '%';
+            setTimeout(() => { document.getElementById('progressFill').style.width = pct + '%'; }, 500);
+        }
+        updateProgress();
+
+        // Budget bars
+        const allBudgetData = [
+            { name: 'Гонал-Ф', value: 102000, color: '#f472b6', gonalOnly: true },
+            { name: 'ХГЧ', value: 23000, color: '#818cf8' },
+            { name: 'Добавки', value: 18500, color: '#fbbf24' },
+            { name: 'Капельницы', value: 14000, color: '#22d3ee' },
+            { name: 'Мильгамма', value: 6750, color: '#fb923c' },
+            { name: 'Анализы + приём', value: 6000, color: '#34d399' },
+        ];
+
+        function renderBars() {
+            const c = document.getElementById('budgetBars');
+            if(!c) return;
+            c.innerHTML = '';
+            const data = liteMode ? allBudgetData.filter(d => !d.gonalOnly) : allBudgetData;
+            const mx = Math.max(...data.map(d => d.value));
+            data.forEach((d, i) => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:14px;';
+                const label = document.createElement('div');
+                label.style.cssText = 'width:110px;font-size:13px;color:#94a3b8;flex-shrink:0;text-align:right;';
+                label.textContent = d.name;
+                const barWrap = document.createElement('div');
+                barWrap.style.cssText = 'flex:1;height:28px;background:rgba(255,255,255,0.04);border-radius:8px;overflow:hidden;position:relative;';
+                const bar = document.createElement('div');
+                const w = (d.value / mx) * 100;
+                bar.style.cssText = `height:100%;width:0%;background:${d.color};border-radius:8px;transition:width 1s ease ${i*0.15}s;opacity:0.8;`;
+                setTimeout(() => { bar.style.width = w + '%'; }, 100);
+                const val = document.createElement('div');
+                val.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:#e2e8f0;';
+                val.textContent = (d.value / 1000).toFixed(1) + ' тыс ₽';
+                barWrap.appendChild(bar); barWrap.appendChild(val);
+                row.appendChild(label); row.appendChild(barWrap);
+                c.appendChild(row);
+            });
+        }
+        renderBars();
+    </script>
+</body>
+</html>
